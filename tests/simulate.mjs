@@ -134,6 +134,13 @@ const rt2 = (await game("reset_request")).token; await game("reset_confirm", { t
 await game("generate"); await game("lock"); await game("open");
 const same = await Promise.all(Array.from({ length: 10 }, () => call("register", { t: token(), body: { first: " สมชาย ", last: "ใจดี" } })));
 ok(same.filter((x) => x.code).length === 1 && same.filter((x) => x.error === "NAME_TAKEN").length === 9, "Same name 10× at once: only one accepted");
+const tt = token(), tr = await call("register", { t: tt, body: { first: "มุก", last: "", team: "bride" } });
+ok(!!tr.code, "Nickname + team registers");
+await call("register", { t: tt, body: { first: "มุก", team: "groom" } });
+const pt = (await call("admin/players", { a: A })).list.find((x) => x.code === tr.code), ov2 = await call("admin/overview", { a: A });
+ok(pt.team === "bride" && ov2.team_bride === 1 && ov2.team_groom === 0, "Team is stored once, cannot be switched, and is counted for Admin");
+ok((await call("register", { t: token(), body: { first: "x", team: "hacker" } })).error === "TEAM_REQUIRED", "Invalid team refused");
+ok((await call("register", { t: token(), body: { first: "มุก", team: "groom" } })).error === "NAME_TAKEN", "Duplicate nickname refused");
 ok((await call("register", { t: token(), body: { first: "  " } })).error === "NAME_REQUIRED", "Empty name refused");
 ok((await call("register", { t: token(), body: { first: "bot", website: "x" } })).status === 400, "Honeypot blocks bots");
 const p = (await call("admin/players", { a: A })).list[0];

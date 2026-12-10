@@ -124,6 +124,8 @@ export function createHandler(env: Env) {
           return json(await withImage(await rpc("game_register", {
             p_first: String(b.first ?? "").slice(0, 80), p_last: String(b.last ?? "").slice(0, 80),
             p_token_hash: h, p_device_hash: device,
+            // pages loaded before the team choice existed send no team
+            ...(b.team === undefined ? {} : { p_team: String(b.team).slice(0, 10) }),
           })));
         }
         return json(await withImage(await rpc(`game_${route}`, { p_token_hash: h })));

@@ -9,15 +9,15 @@ export async function qrCanvas(url: string, size: number) {
 /** A4 sign at 300 dpi (2480×3508). */
 export async function sign(url: string) {
   const W = 2480, H = 3508, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d")!;
-  await Promise.all(['500 100px "Cormorant Garamond"', '600 100px "Cormorant Garamond"', 'italic 500 100px "Cormorant Garamond"'].map((f) => document.fonts.load(f)).concat(document.fonts.load('500 60px "IBM Plex Sans Thai"', "กขค")));
+  await Promise.all(['500 100px "Cormorant Garamond"', '600 100px "Cormorant Garamond"', '100px "Cherry Bomb One"'].map((f) => document.fonts.load(f)).concat(document.fonts.load('500 60px "IBM Plex Sans Thai"', "กขค")));
   const [top, bot] = await Promise.all([load("/flora-top.webp"), load("/flora-bottom.webp")]);
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#FFFDF9"); g.addColorStop(1, "#F4DDD9"); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.drawImage(top, W - 1420, 0, 1420, 1164); x.drawImage(bot, 0, H - 900, 1000, 900);
   x.strokeStyle = "#C9A96B"; x.lineWidth = 6; x.strokeRect(80, 80, W - 160, H - 160);
   x.fillStyle = "#8A6A32"; x.font = '500 84px "Cormorant Garamond"'; x.fillText("12 December 2026", 200, 700);
-  x.fillStyle = "#8E5560"; x.font = '500 330px "Cormorant Garamond"'; x.fillText("PALM", 185, 1000);
-  x.font = '500 330px "Cormorant Garamond"'; x.fillText("TOEY", 420, 1290);
-  x.fillStyle = "#B8965A"; x.font = 'italic 500 240px "Cormorant Garamond"'; x.fillText("&", 195, 1275);
+  x.fillStyle = "#8E5560"; x.font = '300px "Cherry Bomb One"'; x.fillText("PALM", 185, 1000);
+  x.font = '300px "Cherry Bomb One"'; x.fillText("TOEY", 440, 1290);
+  x.fillStyle = "#B8965A"; x.font = '220px "Cherry Bomb One"'; x.fillText("&", 195, 1275);
   x.textAlign = "center"; x.fillStyle = "#463036"; x.font = '500 124px "Cormorant Garamond"'; x.fillText("Find the Real Bride & Groom", W / 2, 1440);
   x.font = '500 68px "IBM Plex Sans Thai"'; x.fillText("สแกนเพื่อตามหาเจ้าบ่าวเจ้าสาวตัวจริง", W / 2, 1560);
   const S = 1120, X = (W - S) / 2, Y = 1680;

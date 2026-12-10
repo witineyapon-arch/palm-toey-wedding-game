@@ -1,3 +1,4 @@
+import "@fontsource/cherry-bomb-one/latin-400.css";
 import "@fontsource/cormorant-garamond/latin-500.css";
 import "@fontsource/cormorant-garamond/latin-500-italic.css";
 import "@fontsource/cormorant-garamond/latin-600.css";
@@ -121,7 +122,7 @@ async function overview() {
   const draw = async () => {
     const o = await getOv(), pct = o.capacity ? Math.round((o.registered / o.capacity) * 100) : 0;
     const win = (k: "bride" | "groom") => { const w = o.winners[k]; return `<div class="${w ? "" : "no"}"><span>ผู้พบ${KIND[k]}</span><b>${w ? esc(w.name) : "ยังไม่พบ"}</b>${w ? `<span>${esc(w.code)} · ${w.completed_at ? when(w.completed_at) : "ยังไม่ได้ขูดภาพ"}</span>` : ""}</div>`; };
-    main("overview", `<h2>ภาพรวม</h2><dl class="stats">${([["สิทธิ์ทั้งหมด", o.capacity], ["ลงทะเบียนแล้ว", o.registered], ["เล่นจบแล้ว", o.completed], ["สิทธิ์คงเหลือ", o.capacity - o.registered], ["ได้ภาพทั่วไป", o.normal], ["อัตราเข้าร่วม", pct + "%"]] as [string, unknown][]).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
+    main("overview", `<h2>ภาพรวม</h2><dl class="stats">${([["ผู้เล่นทั้งหมด", `${o.registered}<small>/${o.capacity}</small>`], ["ทีมเจ้าบ่าว", o.team_groom ?? 0], ["ทีมเจ้าสาว", o.team_bride ?? 0], ["ผู้ชนะ", `${o.completed - o.normal}<small>/2</small>`], ["ไม่ถูกรางวัล", o.normal], ["เล่นจบแล้ว", o.completed], ["สิทธิ์คงเหลือ", o.capacity - o.registered], ["อัตราเข้าร่วม", pct + "%"]] as [string, unknown][]).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
       <div class="wins">${win("bride")}${win("groom")}</div>
       ${o.status === "open" && o.registered < o.capacity && (!o.winners.bride || !o.winners.groom) ? `<p class="msg" style="background:#F7EDDA;color:#6E5220">ยังเหลือ ${o.capacity - o.registered} สิทธิ์ ถ้าใช้ไม่ครบ ผู้โชคดีอาจยังไม่ถูกค้นพบทั้งสองคน</p>` : ""}
       <h2>ผู้ลงทะเบียนสะสม</h2><div class="panel">${chart(o.times, o.capacity)}</div>`);
@@ -134,7 +135,7 @@ function chart(t: number[], cap: number) {
   const X = (s: number) => L + ((s - a) / (z - a)) * (W - L - 12), Y = (n: number) => H - B - (n / top) * (H - B - 14);
   let d = `M${X(a)},${Y(0)}`; t.forEach((s, i) => { d += `H${X(s).toFixed(1)}V${Y(i + 1).toFixed(1)}`; }); d += `H${X(z)}`;
   const hm = (s: number) => new Date(s * 1000).toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" });
-  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="ลงทะเบียนสะสม ${t.length} คน">${[0, 0.5, 1].map((k) => `<line x1="${L}" x2="${W - 12}" y1="${Y(top * k)}" y2="${Y(top * k)}" stroke="#E8DACB"/><text x="${L - 8}" y="${Y(top * k) + 4}" text-anchor="end">${Math.round(top * k)}</text>`).join("")}<path d="${d}V${Y(0)}Z" fill="#E9CBC9" opacity=".5"/><path d="${d}" fill="none" stroke="#8E5560" stroke-width="2"/><text x="${L}" y="${H - 6}">${hm(a)}</text><text x="${W - 12}" y="${H - 6}" text-anchor="end">${hm(z)}</text></svg>`;
+  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="ลงทะเบียนสะสม ${t.length} คน">${[0, 0.5, 1].map((k) => `<line x1="${L}" x2="${W - 12}" y1="${Y(top * k)}" y2="${Y(top * k)}" stroke="#E8DACB"/><text x="${L - 8}" y="${Y(top * k) + 4}" text-anchor="end">${Math.round(top * k)}</text>`).join("")}<path d="${d}V${Y(0)}Z" fill="#DDE8CB"/><path d="${d}" fill="none" stroke="#085C24" stroke-width="2"/><text x="${L}" y="${H - 6}">${hm(a)}</text><text x="${W - 12}" y="${H - 6}" text-anchor="end">${hm(z)}</text></svg>`;
 }
 
 // ── images ──
@@ -183,26 +184,28 @@ async function images() {
 }
 
 // ── players ──
-type P = { id: string; code: string; first: string; last: string; registered_at: string; started_at: string | null; completed_at: string | null; result: string | null; same_device: number };
+type P = { id: string; code: string; first: string; last: string; team: "groom" | "bride" | null; registered_at: string; started_at: string | null; completed_at: string | null; result: string | null; same_device: number };
 let rows: P[] = [], q = "", flt = "", sortBy: keyof P = "registered_at", dir = -1;
+const TEAM: Record<string, string> = { groom: "ทีมเจ้าบ่าว", bride: "ทีมเจ้าสาว" };
+const nick = (p: P) => `${p.first} ${p.last}`.trim();
 const resTxt = (p: P) => (p.result ? KIND[p.result] : p.started_at ? "กำลังขูด" : "ยังไม่เริ่มขูด");
 function view() {
   return rows.filter((p) => (!q || `${p.code} ${p.first} ${p.last}`.toLowerCase().includes(q.toLowerCase())) &&
-    (!flt || (flt === "win" ? p.result && p.result !== "normal" : flt === "done" ? p.completed_at : flt === "wait" ? !p.completed_at : flt === "dup" ? p.same_device > 1 : p.result === flt)))
+    (!flt || (flt === "win" ? p.result && p.result !== "normal" : flt === "t-groom" ? p.team === "groom" : flt === "t-bride" ? p.team === "bride" : flt === "lose" ? p.result === "normal" : flt === "wait" ? !p.completed_at : flt === "dup" ? p.same_device > 1 : p.result === flt)))
     .sort((a, b) => String(a[sortBy] ?? "").localeCompare(String(b[sortBy] ?? ""), "th") * dir);
 }
 async function players() {
   rows = await api("players");
-  const cols: [keyof P, string][] = [["code", "Player ID"], ["first", "ชื่อ"], ["last", "นามสกุล"], ["registered_at", "ลงทะเบียน"], ["completed_at", "เล่นจบ"], ["result", "ผลลัพธ์"]];
+  const cols: [keyof P, string][] = [["code", "Player ID"], ["first", "ชื่อเล่น"], ["team", "ฝ่าย"], ["registered_at", "ลงทะเบียน"], ["completed_at", "เวลาเล่น"], ["result", "ผลลัพธ์"]];
   main("players", `<h2>ผู้เล่น</h2><div class="tools"><input id="q" type="search" placeholder="ค้นหาชื่อหรือ Player ID" value="${esc(q)}">
-    <select id="fl" aria-label="กรอง">${[["", "ทั้งหมด"], ["win", "ผู้ชนะ"], ["done", "เล่นจบแล้ว"], ["wait", "ยังเล่นไม่จบ"], ["normal", "ภาพทั่วไป"], ["dup", "อาจเป็นเครื่องเดียวกัน"]].map(([v, l]) => `<option value="${v}" ${flt === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <select id="fl" aria-label="กรอง">${[["", "ทั้งหมด"], ["t-groom", "ทีมเจ้าบ่าว"], ["t-bride", "ทีมเจ้าสาว"], ["win", "ผู้ชนะ"], ["lose", "ไม่ถูกรางวัล"], ["wait", "ยังเล่นไม่จบ"], ["dup", "อาจเป็นเครื่องเดียวกัน"]].map(([v, l]) => `<option value="${v}" ${flt === v ? "selected" : ""}>${l}</option>`).join("")}</select>
     <button class="b" id="csv">Export CSV</button><button class="b" id="xls">Export Excel</button></div>
     <div class="tbl"><table><thead><tr>${cols.map(([k, l]) => `<th><button data-s="${k}">${l}</button></th>`).join("")}<th>สถานะผู้ชนะ</th><th></th></tr></thead><tbody></tbody></table></div>
     <p class="muted" style="margin-top:10px">“อาจเป็นเครื่องเดียวกัน” เทียบจากเครือข่ายและรุ่นเครื่อง แขกที่ใช้ Wi-Fi งานและโทรศัพท์รุ่นเดียวกันจะขึ้นซ้ำได้ ใช้ดูประกอบเท่านั้น</p>`);
   if (tab !== "players") return;
   const body = () => {
     const v = view();
-    $("tbody").innerHTML = v.length ? v.map((p) => `<tr><td>${esc(p.code)}</td><td>${esc(p.first)}</td><td>${esc(p.last)}</td><td>${when(p.registered_at)}</td><td>${when(p.completed_at)}</td><td>${resTxt(p)}</td><td class="w">${p.result && p.result !== "normal" ? "ผู้ชนะ" : ""}</td><td><button class="b s" data-rec="${p.id}">กู้คืนสิทธิ์</button></td></tr>`).join("") : `<tr><td colspan="8" class="muted">ไม่มีรายชื่อ</td></tr>`;
+    $("tbody").innerHTML = v.length ? v.map((p) => `<tr><td>${esc(p.code)}</td><td><b>${esc(nick(p))}</b></td><td>${p.team ? `<span class="tm ${p.team}">${TEAM[p.team]}</span>` : "–"}</td><td>${when(p.registered_at)}</td><td>${when(p.completed_at)}</td><td>${resTxt(p)}</td><td class="w">${p.result && p.result !== "normal" ? "ผู้ชนะ" : ""}</td><td><button class="b s" data-rec="${p.id}">กู้คืนสิทธิ์</button></td></tr>`).join("") : `<tr><td colspan="8" class="muted">ไม่มีรายชื่อ</td></tr>`;
     app.querySelectorAll<HTMLElement>("th [data-s]").forEach((b) => { b.textContent = b.textContent!.replace(/ [↑↓]$/, "") + (b.dataset.s === sortBy ? (dir > 0 ? " ↑" : " ↓") : ""); });
     app.querySelectorAll<HTMLElement>("[data-rec]").forEach((b) => (b.onclick = () => recover(rows.find((p) => p.id === b.dataset.rec)!)));
   };
@@ -221,8 +224,8 @@ async function recover(p: P) {
     tell(`ให้คุณ${esc(p.first)}สแกน QR นี้`, `<p><img src="${c.toDataURL()}" alt="QR กู้คืนสิทธิ์"></p>`);
   });
 }
-const HEAD = ["Player ID", "First Name", "Last Name", "Registration Time", "Play Time", "Result", "Winner Status"];
-const line = (p: P) => [p.code, p.first, p.last, when(p.registered_at), when(p.completed_at), p.result ? p.result.toUpperCase() : "-", p.result && p.result !== "normal" ? "WINNER" : ""].map((s) => (/^[=+\-@\t]./.test(s) ? "'" + s : s)); // no spreadsheet formulas from guest names
+const HEAD = ["Player ID", "Nickname", "Team", "Registration Time", "Play Time", "Result", "Winner Status"];
+const line = (p: P) => [p.code, nick(p), p.team ? TEAM[p.team] : "", when(p.registered_at), when(p.completed_at), p.result ? p.result.toUpperCase() : "-", p.result && p.result !== "normal" ? "WINNER" : ""].map((s) => (/^[=+\-@\t]./.test(s) ? "'" + s : s)); // no spreadsheet formulas from guest names
 const save = (b: Blob, name: string) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 const stamp = () => new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
 async function exportCsv(v: P[]) {

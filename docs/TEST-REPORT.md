@@ -1,7 +1,7 @@
-# ผลการทดสอบ (10 ธันวาคม 2026)
+# ผลการทดสอบ (11 ธันวาคม 2026)
 
-ทดสอบในเครื่อง: PostgreSQL จริง + migration จริง + โค้ด Edge Function จริง + เบราว์เซอร์ Chromium
-**ยังไม่รวม** การทดสอบบน Supabase/Vercel จริง และบน iPhone/Android ตัวจริง
+ทดสอบในเครื่อง: PostgreSQL จริง + migration ทุกไฟล์ + โค้ด Edge Function จริง + เบราว์เซอร์ Chromium
+ไม่รวมการทดสอบบน iPhone/Android ตัวจริง
 
 ## Backend และความปลอดภัย
 ```
@@ -29,7 +29,7 @@ PASS  Images cannot be deleted after draw
 PASS  DB refuses editing a result 
 PASS  DB refuses deleting a result 
 PASS  DB refuses a second bride even with guard off 
-PASS  230 people register simultaneously: exactly 200 get a slot (1531 ms)
+PASS  230 people register simultaneously: exactly 200 get a slot (1208 ms)
 PASS  The other 30 are told the game is full 
 PASS  200 unique Player IDs 
 PASS  Registration reveals neither result nor image 
@@ -79,31 +79,41 @@ PASS  Reset keeps a full snapshot in the audit log
 PASS  Audit log cannot be erased 
 PASS  Restoring from the audit log brings every result back 
 PASS  Same name 10× at once: only one accepted 
+PASS  Nickname + team registers 
+PASS  Team is stored once, cannot be switched, and is counted for Admin 
+PASS  Invalid team refused 
+PASS  Duplicate nickname refused 
 PASS  Empty name refused 
 PASS  Honeypot blocks bots 
 PASS  Admin cannot see a result before the card is scratched 
 PASS  Admin login is rate limited 
-PASS  60 draws: winner position is spread evenly (avg 102, ideal 100)
-79 passed, 0 failed
+PASS  60 draws: winner position is spread evenly (avg 105, ideal 100)
+83 passed, 0 failed
 ```
 
-## หน้าเว็บ (แขกและ Admin)
+## หน้าเว็บ
 ```
 PASS  Admin: wrong password shows an error 
 PASS  Admin: 20 images uploaded, bride and groom assigned 
 PASS  Guest: start disabled until opened 
 PASS  Admin: generate → lock → open 
-PASS  Layout 320×568: no sideways scroll, start button visible 528
-PASS  Layout 375×667: no sideways scroll, start button visible 577
-PASS  Layout 430×932: no sideways scroll, start button visible 805
-PASS  Layout 820×1180: no sideways scroll, start button visible 979
-PASS  Layout 1366×768: no sideways scroll, start button visible 706
-PASS  Guest: empty name is refused 
+PASS  Layout 320×568: no sideways scroll, start button visible 473
+PASS  Layout 375×667: no sideways scroll, start button visible 555
+PASS  Layout 430×932: no sideways scroll, start button visible 720
+PASS  Layout 820×1180: no sideways scroll, start button visible 1054
+PASS  Layout 1366×768: no sideways scroll, start button visible 686
+PASS  Guest: cannot start without nickname and team 
+PASS  Guest: cannot start without choosing a team 
+PASS  Guest: nickname + team enables the button 
 PASS  Guest: photo is not downloaded before scratching 
 PASS  Guest: progress shown 37%
 PASS  Guest: refresh mid-game returns to the same card 
 PASS  Guest: comes back after losing the connection 
-PASS  Guest: refresh keeps the result SO CLOSE!
+PASS  Wrong answer: the photo stays visible next to the cross 
+PASS  Sound: fail sound really plays after the result 
+PASS  Sound: silent after refresh 
+PASS  Sound: OFF is remembered 
+PASS  Guest: refresh keeps the result OOPS!NOT THIS TIME!
 PASS  Winner page: bride, recovery link works 
 PASS  Share card: bride 
 PASS  Winner page: groom, recovery link works 
@@ -112,11 +122,12 @@ PASS  Guest 201 sees that the game is full
 PASS  Admin: table lists 200 players 
 PASS  Admin: export players.csv 
 PASS  Admin: export players.xlsx 
+PASS  Admin: team filter 
 PASS  Admin: winner filter shows 2 
 PASS  Admin: search 
 PASS  Admin: fits a phone screen 
+PASS  Reset: an open result page returns to the cover by itself 
+PASS  Reset: the same phone and nickname can play again 
 PASS  No JavaScript errors 
 ALL PASSED
 ```
-
-QR และป้าย A4: ถอดรหัสด้วย OpenCV ได้ URL ถูกต้องที่ความกว้าง 2480, 900 และ 500 px

@@ -1,7 +1,9 @@
-:root{
-  --ivory:#FBF6EF;--white:#FFFDF9;--pink:#E9CBC9;--pink-soft:#F6E7E3;--rose:#B57A80;--rose-deep:#8E5560;
-  --gold:#B8965A;--gold-text:#8A6A32;--gold-soft:#E5D2A8;--ink:#463036;--ink-soft:#7A6165;--line:#E8DACB;
-  --latin:"Cormorant Garamond","Noto Serif Thai",Georgia,serif;
+:root{ /* sampled from the poster */
+  --cream:#FDF6E6;--ivory:#FDF6E6;--white:#FFFDF6;--beige:#F3EAD3;--forest:#085C24;--green:#628535;--yellow:#FEC726;--red:#BF1108;
+  --pink:#F3B9A8;--pink-soft:#FDE4DC;--rose:#BF1108;--rose-deep:#085C24;--sage:#628535;--sage-soft:#E6EED8;--sage-deep:#085C24;
+  --gold:#E0A800;--gold-text:#7A5B00;--gold-soft:#FFE9A8;--ink:#1D3325;--ink-soft:#55675A;--line:#E4DBC4;
+  --latin:"Cormorant Garamond",Georgia,serif;--cute:"Cherry Bomb One",sans-serif;
+  --fun:"Fredoka","Mali",sans-serif;
   --thai:"IBM Plex Sans Thai",system-ui,-apple-system,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
