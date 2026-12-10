@@ -1,0 +1,13 @@
+:root{
+  --ivory:#FBF6EF;--white:#FFFDF9;--pink:#E9CBC9;--pink-soft:#F6E7E3;--rose:#B57A80;--rose-deep:#8E5560;
+  --gold:#B8965A;--gold-text:#8A6A32;--gold-soft:#E5D2A8;--ink:#463036;--ink-soft:#7A6165;--line:#E8DACB;
+  --latin:"Cormorant Garamond","Noto Serif Thai",Georgia,serif;
+  --thai:"IBM Plex Sans Thai",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--thai);color:var(--ink);background:var(--ivory);line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}

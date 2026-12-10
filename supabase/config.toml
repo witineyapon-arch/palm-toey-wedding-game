@@ -1,0 +1,5 @@
+project_id = "palm-toey-wedding-game"
+
+[functions.wedding-game]
+# Guests have no Supabase account; the function does its own authentication.
+verify_jwt = false
